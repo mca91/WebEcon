@@ -1,22 +1,57 @@
-	<section id="fh5co-testimonials" data-section="testimonials">
-		<div class="container">
-			<div class="row">
-				<div class="col-md-12 section-heading text-center">
-					<h2 class="to-animate">{{ with .Site.Params.testimonials.title }}{{ . | markdownify }}{{ end }}</h2>
-				</div>
-			</div>
+<a id="faq"></a>
 
-			<div class="row to-animate">
-			{{ range .Site.Params.testimonials.item }}
-        <div data-toggle="collapse" data-target="#faq{{ .id }}" class="col-md-12 faq" style="border-bottom: 1px solid #17408F;cursor:pointer;">
-          <span class="glyphicon glyphicon-plus faq-icon" style="color:#17408F;"></span>
-          <h3 style="padding-left: 1.8em"> 
-            <span class="question">{{ .question | markdownify}}</span>
-          </h3>
-				  <h4 class="collapse" style="padding-left: 1.8em" id="faq{{ .id }}">{{ .answer | markdownify}}</h4>
-			  </div>
-			{{ end }}
-			</div>
+<section id="fh5co-testimonials" data-section="testimonials">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-12 section-heading text-center">
+        <h2 class="to-animate">{{ with .Site.Params.testimonials.title }}{{ . | markdownify }}{{ end }}</h2>
+      </div>
+    </div>
 
-		</div>
-	</section>
+    <div class="row to-animate">
+      {{ $items := .Site.Params.testimonials.item }}
+
+      {{/* Collect unique categories in order of first appearance */}}
+      {{ $categories := slice }}
+      {{ range $items }}
+        {{ $categories = $categories | append .category }}
+      {{ end }}
+      {{ $categories = $categories | uniq }}
+
+      {{ range $i, $cat := $categories }}
+        {{ $catID := printf "faq-cat-%d" $i }}
+
+        <!-- Category heading (clickable toggle) -->
+        <div class="col-md-12 faq-category-heading"
+             data-toggle="collapse"
+             data-target="#{{ $catID }}"
+             style="cursor:pointer; border-bottom:2px solid #17408F; padding:12px 0;">
+          <span class="glyphicon glyphicon-plus faq-cat-icon"
+                style="color:#17408F; font-size:1.2em; margin-right:10px;"></span>
+          <h3 style="display:inline; margin:0;">{{ $cat }}</h3>
+        </div>
+
+        <!-- Collapsible body for this category -->
+        <div class="col-md-12 collapse" id="{{ $catID }}">
+          {{ range $items }}
+            {{ if eq .category $cat }}
+            <div class="col-md-12 faq"
+                 data-toggle="collapse"
+                 data-target="#faq{{ .id }}"
+                 style="border-bottom:1px solid #17408F; cursor:pointer; padding:10px 0;">
+              <span class="glyphicon glyphicon-plus faq-icon"
+                    style="color:#17408F;"></span>
+              <h3 style="padding-left:1.8em; margin:0;">
+                <span class="question">{{ .question | markdownify }}</span>
+              </h3>
+              <h4 class="collapse" id="faq{{ .id }}"
+                  style="padding-left:1.8em">{{ .answer | markdownify }}</h4>
+            </div>
+            {{ end }}
+          {{ end }}
+        </div>
+
+      {{ end }}
+    </div>
+  </div>
+</section>
